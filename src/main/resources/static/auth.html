@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriSahay — Login &amp; Registration</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/index.html" class="brand">AgriSahay</a>
+    <div class="nav-links">
+      <a href="/index.html">Home</a>
+    </div>
+  </nav>
+
+  <div class="container" style="max-width:540px;">
+    <div class="card">
+      <div style="display:flex; gap:0.5rem; margin-bottom:1.5rem; border-bottom:1px solid var(--border); padding-bottom:0.75rem;">
+        <button class="btn btn-sm btn-primary" id="tab-login" onclick="switchTab('login')">Farmer Login</button>
+        <button class="btn btn-sm btn-outline" id="tab-register" onclick="switchTab('register')">Farmer Register</button>
+        <button class="btn btn-sm btn-outline" id="tab-admin" onclick="switchTab('admin')">Admin Login</button>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event, 'FARMER')">
+        <h2 style="color:var(--primary); margin-bottom:1rem;">Farmer Login</h2>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" class="form-control" id="login-email" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" class="form-control" id="login-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Login to Dashboard</button>
+      </form>
+
+      <form id="register-form" style="display:none;" onsubmit="handleRegister(event)">
+        <h2 style="color:var(--primary); margin-bottom:1rem;">Farmer Registration</h2>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" class="form-control" id="reg-name" required>
+        </div>
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" class="form-control" id="reg-email" required>
+          </div>
+          <div class="form-group">
+            <label>Mobile Number</label>
+            <input type="text" class="form-control" id="reg-mobile" pattern="[0-9]{10,15}" required>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label>State</label>
+            <input type="text" class="form-control" id="reg-state" required>
+          </div>
+          <div class="form-group">
+            <label>District</label>
+            <input type="text" class="form-control" id="reg-district" required>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label>Village</label>
+            <input type="text" class="form-control" id="reg-village" required>
+          </div>
+          <div class="form-group">
+            <label>Preferred Language</label>
+            <select class="form-control" id="reg-lang">
+              <option value="English">English</option>
+              <option value="Tamil">Tamil</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Telugu">Telugu</option>
+              <option value="Marathi">Marathi</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label>Password (min 8 chars)</label>
+            <input type="password" class="form-control" id="reg-password" minlength="8" required>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" class="form-control" id="reg-confirm" minlength="8" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Farmer Account</button>
+      </form>
+
+      <form id="admin-form" style="display:none;" onsubmit="handleLogin(event, 'ADMIN')">
+        <h2 style="color:var(--primary); margin-bottom:1rem;">Administrator Login</h2>
+        <div class="form-group">
+          <label>Admin Email</label>
+          <input type="email" class="form-control" id="admin-email" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" class="form-control" id="admin-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Login as Administrator</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script>
+    function switchTab(tab) {
+      ['login', 'register', 'admin'].forEach(t => {
+        document.getElementById(`${t}-form`).style.display = t === tab ? 'block' : 'none';
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-outline';
+      });
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab')) switchTab(params.get('tab'));
+
+    async function handleLogin(e, expectedRole) {
+      e.preventDefault();
+      const email = document.getElementById(expectedRole === 'ADMIN' ? 'admin-email' : 'login-email').value;
+      const password = document.getElementById(expectedRole === 'ADMIN' ? 'admin-password' : 'login-password').value;
+      try {
+        const res = await apiFetch('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password })
+        });
+        if (res.data.role !== expectedRole) {
+          showToast(`Please use the ${res.data.role} login tab.`, 'error');
+          return;
+        }
+        saveAuth(res.data);
+        showToast('Login successful!');
+        window.location.href = res.data.role === 'ADMIN' ? '/admin.html' : '/dashboard.html';
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const payload = {
+        fullName: document.getElementById('reg-name').value,
+        email: document.getElementById('reg-email').value,
+        mobileNumber: document.getElementById('reg-mobile').value,
+        state: document.getElementById('reg-state').value,
+        district: document.getElementById('reg-district').value,
+        village: document.getElementById('reg-village').value,
+        preferredLanguage: document.getElementById('reg-lang').value,
+        password: document.getElementById('reg-password').value,
+        confirmPassword: document.getElementById('reg-confirm').value
+      };
+      try {
+        const res = await apiFetch('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        saveAuth(res.data);
+        showToast('Registration successful!');
+        window.location.href = '/dashboard.html';
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

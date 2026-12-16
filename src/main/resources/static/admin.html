@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriSahay — Administrator Dashboard</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">AgriSahay Admin</div>
+      <button class="sidebar-btn active" onclick="showAdminSec('overview', this)">Dashboard</button>
+      <button class="sidebar-btn" onclick="showAdminSec('farmers', this)">Farmers</button>
+      <button class="sidebar-btn" onclick="showAdminSec('crops', this)">Crop Reference</button>
+      <button class="sidebar-btn" onclick="showAdminSec('schemes', this)">Gov Schemes</button>
+      <button class="sidebar-btn" onclick="showAdminSec('logs', this)">Activity Logs</button>
+      <button class="sidebar-btn" style="margin-top:auto; color:#fecaca;" onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">Menu</button>
+          <h2 style="color:var(--primary);">Administrator Portal</h2>
+        </div>
+        <div id="admin-greeting" style="font-weight:600; color:var(--text-muted);"></div>
+      </div>
+
+      <section id="adm-overview" class="adm-sec">
+        <div class="grid grid-4" id="adm-stats"></div>
+      </section>
+
+      <section id="adm-farmers" class="adm-sec" style="display:none;">
+        <div class="card">
+          <h3>Registered Farmers</h3>
+          <div class="table-wrap" id="adm-farmers-table" style="margin-top:1rem;"></div>
+        </div>
+      </section>
+
+      <section id="adm-crops" class="adm-sec" style="display:none;">
+        <div class="card" style="margin-bottom:1.5rem;">
+          <h3>Add Crop Reference</h3>
+          <form onsubmit="adminAddCrop(event)" class="grid grid-3" style="margin-top:1rem;">
+            <div class="form-group"><label>Crop Name</label><input class="form-control" id="ac-name" required></div>
+            <div class="form-group"><label>Category</label><input class="form-control" id="ac-cat" required></div>
+            <div class="form-group"><label>Suitable Soils (CSV)</label><input class="form-control" id="ac-soils" placeholder="Alluvial,Loamy" required></div>
+            <div class="form-group"><label>Suitable Regions (CSV or ALL)</label><input class="form-control" id="ac-regions" value="ALL" required></div>
+            <div class="form-group"><label>Suitable Seasons (CSV)</label><input class="form-control" id="ac-seasons" placeholder="Kharif,Rabi" required></div>
+            <div class="form-group"><label>Water Requirement</label>
+              <select class="form-control" id="ac-water"><option value="LOW">LOW</option><option value="MEDIUM">MEDIUM</option><option value="HIGH">HIGH</option></select>
+            </div>
+            <div class="form-group"><button type="submit" class="btn btn-primary">Add Crop</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Active Crops</h3>
+          <div class="table-wrap" id="adm-crops-table" style="margin-top:1rem;"></div>
+        </div>
+      </section>
+
+      <section id="adm-schemes" class="adm-sec" style="display:none;">
+        <div class="card" style="margin-bottom:1.5rem;">
+          <h3>Add Government Scheme</h3>
+          <form onsubmit="adminAddScheme(event)" class="grid grid-2" style="margin-top:1rem;">
+            <div class="form-group"><label>Scheme Name</label><input class="form-control" id="as-name" required></div>
+            <div class="form-group"><label>Authority</label><input class="form-control" id="as-auth" required></div>
+            <div class="form-group"><label>Category</label><input class="form-control" id="as-cat" required></div>
+            <div class="form-group"><label>Official URL</label><input class="form-control" id="as-url"></div>
+            <div class="form-group" style="grid-column:1/-1;"><label>Description</label><textarea class="form-control" id="as-desc" required></textarea></div>
+            <div class="form-group"><button type="submit" class="btn btn-primary">Add Scheme</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Active Schemes</h3>
+          <div class="table-wrap" id="adm-schemes-table" style="margin-top:1rem;"></div>
+        </div>
+      </section>
+
+      <section id="adm-logs" class="adm-sec" style="display:none;">
+        <div class="card">
+          <h3>System Activity Logs</h3>
+          <div class="table-wrap" id="adm-logs-table" style="margin-top:1rem;"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

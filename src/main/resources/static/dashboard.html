@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriSahay — Farmer Dashboard</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">AgriSahay</div>
+      <button class="sidebar-btn active" onclick="showSection('overview', this)">Overview</button>
+      <button class="sidebar-btn" onclick="showSection('profile', this)">My Profile</button>
+      <button class="sidebar-btn" onclick="showSection('lands', this)">Land &amp; Soil</button>
+      <button class="sidebar-btn" onclick="showSection('crops', this)">Crop Recommendations</button>
+      <button class="sidebar-btn" onclick="showSection('schemes', this)">Government Schemes</button>
+      <button class="sidebar-btn" onclick="showSection('loans', this)">Loan Estimator</button>
+      <button class="sidebar-btn" onclick="showSection('farmcalc', this)">Farm Cost &amp; Profit</button>
+      <button class="sidebar-btn" onclick="showSection('reports', this)">Reports</button>
+      <button class="sidebar-btn" style="margin-top:auto; color:#fecaca;" onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">Menu</button>
+          <h2 id="page-title" style="color:var(--primary);">Farmer Dashboard</h2>
+        </div>
+        <div id="user-greeting" style="font-weight:600; color:var(--text-muted);"></div>
+      </div>
+
+      <!-- OVERVIEW -->
+      <section id="sec-overview" class="dash-sec">
+        <div class="grid grid-4" id="overview-stats" style="margin-bottom:1.5rem;"></div>
+        <div class="card" style="margin-bottom:1.5rem;">
+          <h3>Quick Actions</h3>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:0.75rem;">
+            <button class="btn btn-primary btn-sm" onclick="showSection('lands')">Add New Land</button>
+            <button class="btn btn-outline btn-sm" onclick="showSection('crops')">Recommend Crops</button>
+            <button class="btn btn-outline btn-sm" onclick="showSection('schemes')">Find Schemes</button>
+            <button class="btn btn-outline btn-sm" onclick="showSection('loans')">Estimate Loan</button>
+            <button class="btn btn-outline btn-sm" onclick="showSection('farmcalc')">Calculate Farm Profit</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Recent Activity</h3>
+          <div id="recent-activity-list" style="margin-top:0.75rem;"></div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="sec-profile" class="dash-sec" style="display:none;">
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Farmer Profile</h3>
+            <form id="profile-form" onsubmit="saveProfile(event)" style="margin-top:1rem;">
+              <div class="form-group"><label>Full Name</label><input class="form-control" id="prof-name" required></div>
+              <div class="form-group"><label>Mobile Number</label><input class="form-control" id="prof-mobile" required></div>
+              <div class="grid grid-3">
+                <div class="form-group"><label>State</label><input class="form-control" id="prof-state" required></div>
+                <div class="form-group"><label>District</label><input class="form-control" id="prof-district" required></div>
+                <div class="form-group"><label>Village</label><input class="form-control" id="prof-village" required></div>
+              </div>
+              <div class="grid grid-2">
+                <div class="form-group"><label>Farming Experience (Years)</label><input type="number" class="form-control" id="prof-exp"></div>
+                <div class="form-group"><label>Annual Income (INR)</label><input type="number" step="0.01" class="form-control" id="prof-income"></div>
+              </div>
+              <div class="grid grid-2">
+                <div class="form-group"><label>Farming Category</label>
+                  <select class="form-control" id="prof-category">
+                    <option value="">Select</option>
+                    <option value="Marginal">Marginal (&lt; 2.5 acres)</option>
+                    <option value="Small">Small (2.5 - 5 acres)</option>
+                    <option value="Medium">Medium (5 - 25 acres)</option>
+                    <option value="Large">Large (&gt; 25 acres)</option>
+                  </select>
+                </div>
+                <div class="form-group"><label>Preferred Crops</label><input class="form-control" id="prof-crops" placeholder="e.g. Paddy, Groundnut"></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Profile</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Change Password</h3>
+            <form onsubmit="changePassword(event)" style="margin-top:1rem;">
+              <div class="form-group"><label>Current Password</label><input type="password" class="form-control" id="pw-current" required></div>
+              <div class="form-group"><label>New Password (min 8 chars)</label><input type="password" class="form-control" id="pw-new" minlength="8" required></div>
+              <div class="form-group"><label>Confirm New Password</label><input type="password" class="form-control" id="pw-confirm" minlength="8" required></div>
+              <button type="submit" class="btn btn-outline">Update Password</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- LAND & SOIL -->
+      <section id="sec-lands" class="dash-sec" style="display:none;">
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Add Agricultural Land</h3>
+            <form onsubmit="addLand(event)" style="margin-top:1rem;">
+              <div class="form-group"><label>Land Name / Plot ID</label><input class="form-control" id="land-name" required></div>
+              <div class="grid grid-3">
+                <div class="form-group"><label>State</label><input class="form-control" id="land-state" required></div>
+                <div class="form-group"><label>District</label><input class="form-control" id="land-district" required></div>
+                <div class="form-group"><label>Village</label><input class="form-control" id="land-village" required></div>
+              </div>
+              <div class="grid grid-3">
+                <div class="form-group"><label>Total Area</label><input type="number" step="0.01" class="form-control" id="land-area" required></div>
+                <div class="form-group"><label>Unit</label>
+                  <select class="form-control" id="land-unit">
+                    <option value="ACRE">Acre</option>
+                    <option value="HECTARE">Hectare</option>
+                    <option value="CENT">Cent</option>
+                    <option value="SQ_METRE">Sq. Metre</option>
+                  </select>
+                </div>
+                <div class="form-group"><label>Ownership</label>
+                  <select class="form-control" id="land-ownership">
+                    <option value="OWNED">Owned</option>
+                    <option value="LEASED">Leased</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-2">
+                <div class="form-group"><label>Irrigation Available?</label>
+                  <select class="form-control" id="land-irrigation">
+                    <option value="true">Yes</option>
+                    <option value="false">No</option>
+                  </select>
+                </div>
+                <div class="form-group"><label>Water Source</label><input class="form-control" id="land-water" placeholder="Borewell, Canal, Rainfed"></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Add Land Record</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Add Soil Details</h3>
+            <form onsubmit="addSoil(event)" style="margin-top:1rem;">
+              <div class="form-group"><label>Select Land</label><select class="form-control" id="soil-land-id" required></select></div>
+              <div class="grid grid-2">
+                <div class="form-group"><label>Soil Type</label>
+                  <select class="form-control" id="soil-type">
+                    <option value="Alluvial">Alluvial</option>
+                    <option value="Black">Black</option>
+                    <option value="Red">Red</option>
+                    <option value="Laterite">Laterite</option>
+                    <option value="Sandy">Sandy</option>
+                    <option value="Clay">Clay</option>
+                    <option value="Loamy">Loamy</option>
+                  </select>
+                </div>
+                <div class="form-group"><label>Soil pH (leave blank if unknown)</label><input type="number" step="0.1" min="0" max="14" class="form-control" id="soil-ph"></div>
+              </div>
+              <div class="grid grid-3">
+                <div class="form-group"><label>Nitrogen (N)</label><input type="number" step="0.1" class="form-control" id="soil-n"></div>
+                <div class="form-group"><label>Phosphorus (P)</label><input type="number" step="0.1" class="form-control" id="soil-p"></div>
+                <div class="form-group"><label>Potassium (K)</label><input type="number" step="0.1" class="form-control" id="soil-k"></div>
+              </div>
+              <div class="form-group"><label>Testing Status</label>
+                <select class="form-control" id="soil-status">
+                  <option value="TESTED">Tested</option>
+                  <option value="UNKNOWN">Unknown</option>
+                  <option value="PENDING">Pending</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Soil Record</button>
+            </form>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1.5rem;">
+          <h3>My Agricultural Lands</h3>
+          <div class="table-wrap" id="lands-table" style="margin-top:0.75rem;"></div>
+        </div>
+      </section>
+
+      <!-- CROP RECOMMENDATIONS -->
+      <section id="sec-crops" class="dash-sec" style="display:none;">
+        <div class="card" style="margin-bottom:1.5rem;">
+          <h3>Rule-Based Crop Recommendation Engine</h3>
+          <form onsubmit="getRecommendations(event)" class="grid grid-4" style="margin-top:1rem; align-items:end;">
+            <div class="form-group"><label>Select Land</label><select class="form-control" id="rec-land-id" required></select></div>
+            <div class="form-group"><label>Growing Season</label>
+              <select class="form-control" id="rec-season">
+                <option value="Kharif">Kharif</option>
+                <option value="Rabi">Rabi</option>
+                <option value="Zaid">Zaid</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Water Availability</label>
+              <select class="form-control" id="rec-water">
+                <option value="HIGH">High</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="LOW">Low</option>
+              </select>
+            </div>
+            <div class="form-group"><button type="submit" class="btn btn-primary" style="width:100%;">Get Recommendations</button></div>
+          </form>
+        </div>
+        <div id="rec-results"></div>
+      </section>
+
+      <!-- GOVERNMENT SCHEMES -->
+      <section id="sec-schemes" class="dash-sec" style="display:none;">
+        <div class="card" style="margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <h3>Government Scheme Eligibility Finder</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Evaluates your profile and landholding against configured scheme criteria.</p>
+          </div>
+          <button class="btn btn-primary" onclick="checkSchemes()">Check My Eligibility</button>
+        </div>
+        <div id="scheme-results" class="grid grid-2"></div>
+      </section>
+
+      <!-- LOAN ESTIMATOR -->
+      <section id="sec-loans" class="dash-sec" style="display:none;">
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Agricultural Loan Estimator</h3>
+            <form onsubmit="estimateLoan(event)" style="margin-top:1rem;">
+              <div class="grid grid-2">
+                <div class="form-group"><label>Loan Amount (INR)</label><input type="number" step="100" class="form-control" id="loan-amount" required></div>
+                <div class="form-group"><label>Annual Interest Rate (%)</label><input type="number" step="0.1" min="0" class="form-control" id="loan-rate" value="7.0" required></div>
+              </div>
+              <div class="grid grid-2">
+                <div class="form-group"><label>Repayment Duration (Months)</label><input type="number" min="1" class="form-control" id="loan-months" value="36" required></div>
+                <div class="form-group"><label>Monthly Household Income</label><input type="number" step="100" class="form-control" id="loan-income" value="25000"></div>
+              </div>
+              <div class="grid grid-2">
+                <div class="form-group"><label>Monthly Household Expenses</label><input type="number" step="100" class="form-control" id="loan-expenses" value="12000"></div>
+                <div class="form-group"><label>Existing Monthly EMIs</label><input type="number" step="100" class="form-control" id="loan-existing" value="0"></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Calculate EMI &amp; Affordability</button>
+            </form>
+          </div>
+          <div class="card" id="loan-result-card">
+            <h3>Loan Estimation Result</h3>
+            <p style="color:var(--text-muted); margin-top:0.5rem;">Enter loan details to calculate monthly EMI and affordability.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FARM COST & PROFIT -->
+      <section id="sec-farmcalc" class="dash-sec" style="display:none;">
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Farm Cost &amp; Profit Estimator</h3>
+            <form onsubmit="calculateFarm(event)" style="margin-top:1rem;">
+              <div class="grid grid-2">
+                <div class="form-group"><label>Crop Name</label><input class="form-control" id="fc-crop" required></div>
+                <div class="form-group"><label>Cultivated Area (Acres)</label><input type="number" step="0.01" class="form-control" id="fc-area" required></div>
+              </div>
+              <div class="grid grid-4">
+                <div class="form-group"><label>Seed Cost</label><input type="number" class="form-control" id="fc-seed" value="0"></div>
+                <div class="form-group"><label>Fertilizer</label><input type="number" class="form-control" id="fc-fert" value="0"></div>
+                <div class="form-group"><label>Pesticide</label><input type="number" class="form-control" id="fc-pest" value="0"></div>
+                <div class="form-group"><label>Labour</label><input type="number" class="form-control" id="fc-labour" value="0"></div>
+              </div>
+              <div class="grid grid-4">
+                <div class="form-group"><label>Irrigation</label><input type="number" class="form-control" id="fc-irrig" value="0"></div>
+                <div class="form-group"><label>Machinery</label><input type="number" class="form-control" id="fc-mach" value="0"></div>
+                <div class="form-group"><label>Transport</label><input type="number" class="form-control" id="fc-trans" value="0"></div>
+                <div class="form-group"><label>Other</label><input type="number" class="form-control" id="fc-other" value="0"></div>
+              </div>
+              <div class="grid grid-2">
+                <div class="form-group"><label>Expected Total Yield (Units)</label><input type="number" step="0.01" class="form-control" id="fc-yield" required></div>
+                <div class="form-group"><label>Expected Selling Price / Unit</label><input type="number" step="0.01" class="form-control" id="fc-price" required></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Calculate Profit / Loss</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Financial Breakdown</h3>
+            <div id="fc-result-summary" style="margin-top:0.75rem;"></div>
+            <canvas id="fc-chart" style="margin-top:1rem; max-height:240px;"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="sec-reports" class="dash-sec" style="display:none;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;" class="no-print">
+            <h3>AgriSahay Summary Report</h3>
+            <button class="btn btn-primary btn-sm" onclick="window.print()">Download / Print PDF</button>
+          </div>
+          <div id="report-content" style="margin-top:1rem;"></div>
+          <div class="alert alert-warning" style="margin-top:1.5rem;">
+            <strong>Advisory Disclaimer:</strong> AgriSahay provides rule-based crop suitability scores, indicative loan affordability estimates, and user-entered farm profit calculations. These do not constitute official government eligibility approval, bank loan sanction, or guaranteed agricultural yields.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
