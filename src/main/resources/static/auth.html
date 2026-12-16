@@ -3,106 +3,203 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AgriSahay — Login &amp; Registration</title>
+  <title>AgriSahay — Sign In &amp; Registration</title>
   <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    .auth-wrapper {
+      min-height: calc(100vh - 65px);
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      background: var(--bg);
+    }
+    .auth-banner {
+      background: linear-gradient(155deg, rgba(20, 61, 43, 0.84) 0%, rgba(30, 86, 60, 0.72) 55%, rgba(20, 61, 43, 0.88) 100%),
+                  url('/images/agro-banner.jpg') center/cover no-repeat;
+      color: #fff;
+      padding: 4rem 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2rem;
+    }
+    .auth-banner h1 { font-size: 2.2rem; line-height: 1.2; font-weight: 800; }
+    .auth-banner p { color: rgba(255,255,255,0.85); font-size: 1.05rem; max-width: 420px; }
+    .auth-feature { display: flex; align-items: flex-start; gap: 0.9rem; }
+    .auth-feature-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(255,255,255,0.14);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .auth-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1.5rem;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+    }
+    .segmented-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #f3f4f6;
+      padding: 0.3rem;
+      border-radius: 10px;
+      margin-bottom: 1.75rem;
+      gap: 0.25rem;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 0.55rem 0.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .seg-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--text-muted); font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    @media (max-width: 900px) {
+      .auth-wrapper { grid-template-columns: 1fr; }
+      .auth-banner { padding: 2.5rem 1.5rem; }
+    }
+  </style>
 </head>
 <body>
   <nav class="navbar">
-    <a href="/index.html" class="brand">AgriSahay</a>
-    <div class="nav-links">
-      <a href="/index.html">Home</a>
+    <a href="/index.html" class="brand">
+      <span class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22V12"/><path d="M12 12C12 7 7 4 3 4c0 4 3 8 9 8z"/><path d="M12 12c0-5 5-8 9-8 0 4-3 8-9 8z"/></svg>
+      </span>
+      AgriSahay
+    </a>
+    <div class="nav-links" id="nav-links">
+      <a href="/index.html">Back to Home</a>
     </div>
   </nav>
 
-  <div class="container" style="max-width:540px;">
-    <div class="card">
-      <div style="display:flex; gap:0.5rem; margin-bottom:1.5rem; border-bottom:1px solid var(--border); padding-bottom:0.75rem;">
-        <button class="btn btn-sm btn-primary" id="tab-login" onclick="switchTab('login')">Farmer Login</button>
-        <button class="btn btn-sm btn-outline" id="tab-register" onclick="switchTab('register')">Farmer Register</button>
-        <button class="btn btn-sm btn-outline" id="tab-admin" onclick="switchTab('admin')">Admin Login</button>
+  <div class="auth-wrapper">
+    <aside class="auth-banner">
+      <div>
+        <span class="hero-badge" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.25);">AgriSahay Portal</span>
+        <h1>Empowering Every Harvest with Clear Data</h1>
+        <p style="margin-top:0.75rem;">Sign in to manage your land &amp; soil records, explore suitable crops, check government scheme eligibility, and plan farm finances.</p>
       </div>
+      <div style="display:flex; flex-direction:column; gap:1.1rem;">
+        <div class="auth-feature">
+          <div class="auth-feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12"/><path d="M12 12C12 7 7 4 3 4c0 4 3 8 9 8z"/></svg></div>
+          <div><strong>Rule-Based Crop Insights</strong><div style="font-size:0.88rem; color:rgba(255,255,255,0.8);">Transparent 100-point suitability scoring.</div></div>
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg></div>
+          <div><strong>Welfare Scheme Matching</strong><div style="font-size:0.88rem; color:rgba(255,255,255,0.8);">Check criteria and official portal links.</div></div>
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <div><strong>Loan &amp; Profit Calculators</strong><div style="font-size:0.88rem; color:rgba(255,255,255,0.8);">EMI, break-even price, and expense charts.</div></div>
+        </div>
+      </div>
+    </aside>
 
-      <form id="login-form" onsubmit="handleLogin(event, 'FARMER')">
-        <h2 style="color:var(--primary); margin-bottom:1rem;">Farmer Login</h2>
-        <div class="form-group">
-          <label>Email Address</label>
-          <input type="email" class="form-control" id="login-email" required>
+    <main class="auth-panel">
+      <div class="auth-card">
+        <div class="segmented-tabs">
+          <button class="seg-btn active" id="tab-login" onclick="switchTab('login')">Farmer Login</button>
+          <button class="seg-btn" id="tab-register" onclick="switchTab('register')">Register</button>
+          <button class="seg-btn" id="tab-admin" onclick="switchTab('admin')">Admin</button>
         </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" class="form-control" id="login-password" required>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Login to Dashboard</button>
-      </form>
 
-      <form id="register-form" style="display:none;" onsubmit="handleRegister(event)">
-        <h2 style="color:var(--primary); margin-bottom:1rem;">Farmer Registration</h2>
-        <div class="form-group">
-          <label>Full Name</label>
-          <input type="text" class="form-control" id="reg-name" required>
-        </div>
-        <div class="grid grid-2">
+        <form id="login-form" onsubmit="handleLogin(event, 'FARMER')">
+          <h2 style="color:var(--primary); margin-bottom:0.25rem;">Welcome Back</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.25rem;">Sign in to your farmer dashboard</p>
           <div class="form-group">
             <label>Email Address</label>
-            <input type="email" class="form-control" id="reg-email" required>
+            <input type="email" class="form-control" id="login-email" placeholder="farmer@example.com" required>
           </div>
           <div class="form-group">
-            <label>Mobile Number</label>
-            <input type="text" class="form-control" id="reg-mobile" pattern="[0-9]{10,15}" required>
+            <label>Password</label>
+            <div class="pw-wrap">
+              <input type="password" class="form-control" id="login-password" placeholder="Enter your password" required>
+              <button type="button" class="pw-toggle" onclick="togglePw('login-password', this)">Show</button>
+            </div>
           </div>
-        </div>
-        <div class="grid grid-2">
-          <div class="form-group">
-            <label>State</label>
-            <input type="text" class="form-control" id="reg-state" required>
-          </div>
-          <div class="form-group">
-            <label>District</label>
-            <input type="text" class="form-control" id="reg-district" required>
-          </div>
-        </div>
-        <div class="grid grid-2">
-          <div class="form-group">
-            <label>Village</label>
-            <input type="text" class="form-control" id="reg-village" required>
-          </div>
-          <div class="form-group">
-            <label>Preferred Language</label>
-            <select class="form-control" id="reg-lang">
-              <option value="English">English</option>
-              <option value="Tamil">Tamil</option>
-              <option value="Hindi">Hindi</option>
-              <option value="Telugu">Telugu</option>
-              <option value="Marathi">Marathi</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid grid-2">
-          <div class="form-group">
-            <label>Password (min 8 chars)</label>
-            <input type="password" class="form-control" id="reg-password" minlength="8" required>
-          </div>
-          <div class="form-group">
-            <label>Confirm Password</label>
-            <input type="password" class="form-control" id="reg-confirm" minlength="8" required>
-          </div>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Create Farmer Account</button>
-      </form>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:0.5rem;">Sign In to Dashboard</button>
+        </form>
 
-      <form id="admin-form" style="display:none;" onsubmit="handleLogin(event, 'ADMIN')">
-        <h2 style="color:var(--primary); margin-bottom:1rem;">Administrator Login</h2>
-        <div class="form-group">
-          <label>Admin Email</label>
-          <input type="email" class="form-control" id="admin-email" required>
-        </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" class="form-control" id="admin-password" required>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Login as Administrator</button>
-      </form>
-    </div>
+        <form id="register-form" style="display:none;" onsubmit="handleRegister(event)">
+          <h2 style="color:var(--primary); margin-bottom:0.25rem;">Create Farmer Account</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.25rem;">Free registration for farmers</p>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" class="form-control" id="reg-name" placeholder="e.g. Ramesh Kumar" required>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" class="form-control" id="reg-email" required>
+            </div>
+            <div class="form-group">
+              <label>Mobile Number</label>
+              <input type="text" class="form-control" id="reg-mobile" pattern="[0-9]{10,15}" placeholder="10-digit number" required>
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group"><label>State</label><input type="text" class="form-control" id="reg-state" required></div>
+            <div class="form-group"><label>District</label><input type="text" class="form-control" id="reg-district" required></div>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group"><label>Village</label><input type="text" class="form-control" id="reg-village" required></div>
+            <div class="form-group"><label>Preferred Language</label>
+              <select class="form-control" id="reg-lang">
+                <option value="English">English</option>
+                <option value="Tamil">Tamil</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Telugu">Telugu</option>
+                <option value="Marathi">Marathi</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group"><label>Password (min 8)</label><input type="password" class="form-control" id="reg-password" minlength="8" required></div>
+            <div class="form-group"><label>Confirm Password</label><input type="password" class="form-control" id="reg-confirm" minlength="8" required></div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:0.5rem;">Create Account</button>
+        </form>
+
+        <form id="admin-form" style="display:none;" onsubmit="handleLogin(event, 'ADMIN')">
+          <h2 style="color:var(--primary); margin-bottom:0.25rem;">Administrator Login</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.25rem;">Authorized personnel only</p>
+          <div class="form-group">
+            <label>Admin Email</label>
+            <input type="email" class="form-control" id="admin-email" placeholder="admin@agrisahay.in" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <div class="pw-wrap">
+              <input type="password" class="form-control" id="admin-password" required>
+              <button type="button" class="pw-toggle" onclick="togglePw('admin-password', this)">Show</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:0.5rem;">Sign In as Admin</button>
+        </form>
+      </div>
+    </main>
   </div>
 
   <script src="/js/api.js"></script>
@@ -110,9 +207,13 @@
     function switchTab(tab) {
       ['login', 'register', 'admin'].forEach(t => {
         document.getElementById(`${t}-form`).style.display = t === tab ? 'block' : 'none';
-        const btn = document.getElementById(`tab-${t}`);
-        btn.className = t === tab ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-outline';
+        document.getElementById(`tab-${t}`).className = t === tab ? 'seg-btn active' : 'seg-btn';
       });
+    }
+    function togglePw(id, btn) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? 'Show' : 'Hide';
     }
 
     const params = new URLSearchParams(window.location.search);
